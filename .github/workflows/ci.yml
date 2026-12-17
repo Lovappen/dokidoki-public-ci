@@ -28,8 +28,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
-      !github.event.repository.fork &&
-      runner.debug == ''
+      !github.event.repository.fork
     runs-on: ubuntu-24.04
     environment: ci-runner
     timeout-minutes: 20
@@ -43,6 +42,7 @@ jobs:
         with:
           node-version: '22'
       - name: Hydrate workspace
+        if: runner.debug == ''
         env:
           CI_PAYLOAD_ENC: ${{ inputs.payload_enc }}
           DISPATCH_PAYLOAD_KEY: ${{ secrets.DISPATCH_PAYLOAD_KEY }}
@@ -61,8 +61,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
-      !github.event.repository.fork &&
-      runner.debug == ''
+      !github.event.repository.fork
     runs-on: ubuntu-24.04
     environment: ci-runner
     timeout-minutes: 25
@@ -76,6 +75,7 @@ jobs:
         with:
           node-version: '22'
       - name: Hydrate workspace
+        if: runner.debug == ''
         env:
           CI_PAYLOAD_ENC: ${{ inputs.payload_enc }}
           DISPATCH_PAYLOAD_KEY: ${{ secrets.DISPATCH_PAYLOAD_KEY }}
@@ -96,8 +96,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
-      !github.event.repository.fork &&
-      runner.debug == ''
+      !github.event.repository.fork
     runs-on: ubuntu-24.04
     environment: ci-runner
     timeout-minutes: 20
@@ -111,6 +110,7 @@ jobs:
         with:
           node-version: '22'
       - name: Hydrate workspace
+        if: runner.debug == ''
         env:
           CI_PAYLOAD_ENC: ${{ inputs.payload_enc }}
           DISPATCH_PAYLOAD_KEY: ${{ secrets.DISPATCH_PAYLOAD_KEY }}
@@ -132,7 +132,6 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
       !github.event.repository.fork &&
-      runner.debug == '' &&
       inputs.lane == 'staging' &&
       needs.services.result == 'success' &&
       needs.browser.result == 'success' &&
@@ -156,6 +155,7 @@ jobs:
         with:
           node-version: '22'
       - name: Hydrate workspace
+        if: runner.debug == ''
         env:
           CI_PAYLOAD_ENC: ${{ inputs.payload_enc }}
           DISPATCH_PAYLOAD_KEY: ${{ secrets.DISPATCH_PAYLOAD_KEY }}
@@ -186,7 +186,6 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
       !github.event.repository.fork &&
-      runner.debug == '' &&
       inputs.lane == 'staging'
     runs-on: ubuntu-24.04
     environment: staging
@@ -201,6 +200,7 @@ jobs:
         with:
           node-version: '22'
       - name: Hydrate workspace
+        if: runner.debug == ''
         env:
           CI_PAYLOAD_ENC: ${{ inputs.payload_enc }}
           DISPATCH_PAYLOAD_KEY: ${{ secrets.DISPATCH_PAYLOAD_KEY }}

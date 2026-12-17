@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "${RUNNER_DEBUG:-0}" = "1" ] || [ "${ACTIONS_STEP_DEBUG:-false}" = "true" ]; then
+  echo "::error::debug logging mode is prohibited"
+  exit 1
+fi
+
 SOURCE_CWD=0
 if [ "${1:-}" = "--source-cwd" ]; then
   SOURCE_CWD=1

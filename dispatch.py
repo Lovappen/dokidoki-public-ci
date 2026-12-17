@@ -25,7 +25,11 @@ def _run(cmd: list[str], cwd: Path | None = None) -> str:
     proc = subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=False)
     if proc.returncode != 0:
         msg = proc.stderr.strip() or proc.stdout.strip() or "command failed"
-        raise RuntimeError(f"{' '.join(cmd)}: {msg}")
+        safe_cmd = [
+            "payload_enc=<redacted>" if arg.startswith("payload_enc=") else arg
+            for arg in cmd
+        ]
+        raise RuntimeError(f"{' '.join(safe_cmd)}: {msg}")
     return proc.stdout.strip()
 
 
