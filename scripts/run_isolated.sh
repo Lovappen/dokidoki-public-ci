@@ -21,9 +21,11 @@ fi
 
 TEMP_DIR="${RUNNER_TEMP:-/tmp}"
 LOG_FILE="$TEMP_DIR/private.log"
-umask 077
-touch "$LOG_FILE"
-chmod 600 "$LOG_FILE"
+(
+  umask 077
+  touch "$LOG_FILE"
+  chmod 600 "$LOG_FILE"
+)
 
 unset GITHUB_STEP_SUMMARY || true
 export PUBLIC_CI_SILENT=1

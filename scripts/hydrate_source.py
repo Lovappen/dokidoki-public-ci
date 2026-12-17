@@ -75,11 +75,22 @@ def _download_archive(payload: dict, dest: Path) -> None:
         _fail("archive download failed")
 
 
+def _ensure_dir_mode(dir_path: Path, root_resolved: Path) -> None:
+    dir_path.mkdir(parents=True, exist_ok=True)
+    current = dir_path
+    while True:
+        os.chmod(current, 0o755)
+        if current == root_resolved or current.parent == current:
+            break
+        current = current.parent
+
+
 def _safe_extract(archive_path: Path, target_dir: Path) -> None:
     if target_dir.exists():
         shutil.rmtree(target_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
     root_resolved = target_dir.resolve()
+    os.chmod(root_resolved, 0o755)
 
     with tarfile.open(archive_path, "r:gz") as tf:
         members = tf.getmembers()
@@ -102,12 +113,12 @@ def _safe_extract(archive_path: Path, target_dir: Path) -> None:
                 resolved_target = (out_path.parent / link_target).resolve()
                 if not resolved_target.is_relative_to(root_resolved):
                     _fail("escaping symlink blocked")
-                out_path.parent.mkdir(parents=True, exist_ok=True)
+                _ensure_dir_mode(out_path.parent, root_resolved)
                 os.symlink(member.linkname, out_path)
             elif member.isdir():
-                out_path.mkdir(parents=True, exist_ok=True)
+                _ensure_dir_mode(out_path, root_resolved)
             elif member.isreg():
-                out_path.parent.mkdir(parents=True, exist_ok=True)
+                _ensure_dir_mode(out_path.parent, root_resolved)
                 src_fh = tf.extractfile(member)
                 if src_fh is None:
                     _fail("missing regular file payload")
