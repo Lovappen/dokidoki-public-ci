@@ -15,6 +15,7 @@ on:
         options:
           - verify
           - staging
+          - pocket-audit
 
 permissions:
   contents: read
@@ -28,7 +29,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
-      !github.event.repository.fork
+      !github.event.repository.fork &&
+      inputs.lane != 'pocket-audit'
     runs-on: ubuntu-24.04
     environment: ci-runner
     timeout-minutes: 20
@@ -61,7 +63,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
-      !github.event.repository.fork
+      !github.event.repository.fork &&
+      inputs.lane != 'pocket-audit'
     runs-on: ubuntu-24.04
     environment: ci-runner
     timeout-minutes: 25
@@ -96,7 +99,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository_owner != '' &&
-      !github.event.repository.fork
+      !github.event.repository.fork &&
+      inputs.lane != 'pocket-audit'
     runs-on: ubuntu-24.04
     environment: ci-runner
     timeout-minutes: 20
@@ -226,6 +230,46 @@ jobs:
             export BUILD_RESULT=skipped
           fi
           bash scripts/run_isolated.sh --source-cwd notify bash scripts/ci-run.sh notify
+      - name: Cleanup
+        if: always()
+        run: bash scripts/cleanup.sh
+
+  pocket_audit:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository_owner != '' &&
+      !github.event.repository.fork &&
+      inputs.lane == 'pocket-audit'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - name: Checkout runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Hydrate workspace
+        if: runner.debug == ''
+        env:
+          CI_PAYLOAD_ENC: ${{ inputs.payload_enc }}
+          DISPATCH_PAYLOAD_KEY: ${{ secrets.DISPATCH_PAYLOAD_KEY }}
+          SOURCE_READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+        run: |
+          chmod +x scripts/*.sh scripts/*.py
+          bash scripts/run_isolated.sh hydrate python3 scripts/hydrate_source.py
+      - name: Install dependencies
+        run: bash scripts/run_isolated.sh --source-cwd setup bash scripts/ci-run.sh setup
+      - name: Prepare browser runtime
+        run: bash scripts/run_isolated.sh --source-cwd browser-deps bash scripts/ci-run.sh browser-deps
+      - name: Audit staging H5-to-Pocket 1:1 visual parity
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/run_isolated.sh --source-cwd pocket-audit bash scripts/ci-run.sh pocket-audit
       - name: Cleanup
         if: always()
         run: bash scripts/cleanup.sh

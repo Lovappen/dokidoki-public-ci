@@ -96,7 +96,7 @@ def main() -> int:
     parser.add_argument("--source-dir", required=True, help="Local checkout of the source repository")
     parser.add_argument("--ref", help="Target branch name (defaults to current branch)")
     parser.add_argument("--sha", help="Target 40-char commit SHA (defaults to HEAD)")
-    parser.add_argument("--lane", choices=("verify", "staging"), default="verify")
+    parser.add_argument("--lane", choices=("verify", "staging", "pocket-audit"), default="verify")
     parser.add_argument("--key-file", help="Path to file containing DISPATCH_PAYLOAD_KEY")
     parser.add_argument("--ci-repo", help="Public CI repo slug (defaults to this repository origin)")
     parser.add_argument("--watch", action="store_true", help="Watch workflow run until completion")
