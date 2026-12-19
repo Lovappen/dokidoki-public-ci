@@ -270,6 +270,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: bash scripts/run_isolated.sh --source-cwd pocket-audit bash scripts/ci-run.sh pocket-audit
+      - name: Print anonymized audit summary
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/pocket-audit-summary.txt" ]; then
+            cat "${RUNNER_TEMP}/pocket-audit-summary.txt"
+          fi
       - name: Cleanup
         if: always()
         run: bash scripts/cleanup.sh
